@@ -142,19 +142,22 @@ def split_text_chunks(text: str, max_chars: int = CHUNK_MAX_CHARS) -> list[str]:
     return chunks
 
 
-def _strip_id3v2_header(mp3_bytes: bytes) -> bytes:
-    """Elimina la cabecera ID3v2 al concatenar fragmentos MP3 secundarios."""
-    if len(mp3_bytes) >= 10 and mp3_bytes[:3] == b"ID3":
+def _strip_mp3_tags(mp3_bytes: bytes) -> bytes:
+    """Elimina cabeceras ID3v2 y etiquetas finales ID3v1 para obtener un flujo MP3 limpio."""
+    data = mp3_bytes
+    if len(data) >= 10 and data[:3] == b"ID3":
         size = (
-            ((mp3_bytes[6] & 0x7F) << 21)
-            | ((mp3_bytes[7] & 0x7F) << 14)
-            | ((mp3_bytes[8] & 0x7F) << 7)
-            | (mp3_bytes[9] & 0x7F)
+            ((data[6] & 0x7F) << 21)
+            | ((data[7] & 0x7F) << 14)
+            | ((data[8] & 0x7F) << 7)
+            | (data[9] & 0x7F)
         )
         header_end = 10 + size
-        if header_end < len(mp3_bytes):
-            return mp3_bytes[header_end:]
-    return mp3_bytes
+        if header_end < len(data):
+            data = data[header_end:]
+    if len(data) >= 128 and data[-128:-125] == b"TAG":
+        data = data[:-128]
+    return data
 
 
 async def _fetch_chunk_audio(
@@ -210,13 +213,10 @@ async def generate_tts_audio(
                 for chunk in chunks
             ]
 
-    if len(parts) == 1:
-        return parts[0]
-
-    combined = bytearray(parts[0])
-    for part in parts[1:]:
-        combined.extend(_strip_id3v2_header(part))
-    return bytes(combined)
+    cleaned_parts = [_strip_mp3_tags(part) for part in parts]
+    if len(cleaned_parts) == 1:
+        return cleaned_parts[0]
+    return b"".join(cleaned_parts)
 
 
 async def _handle_tts(
