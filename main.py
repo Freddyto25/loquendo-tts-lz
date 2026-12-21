@@ -26,7 +26,7 @@ APP_BRAND = "LZ"
 
 ODDCAST_TTS_URL = os.getenv("LZ_ODDCAST_URL", "https://cache-a.oddcast.com/tts/genB.php")
 ODDCAST_ACCOUNT_ID = os.getenv("LZ_ODDCAST_ACCOUNT_ID", "9066743")
-CHUNK_MAX_CHARS = int(os.getenv("LZ_CHUNK_MAX_CHARS", "600"))
+CHUNK_MAX_CHARS = int(os.getenv("LZ_CHUNK_MAX_CHARS", "400"))
 MAX_TOTAL_CHARS = int(os.getenv("LZ_MAX_TOTAL_CHARS", "3000"))
 REQUEST_TIMEOUT = float(os.getenv("LZ_REQUEST_TIMEOUT", "30.0"))
 API_KEY = os.getenv("LZ_API_KEY", "").strip()
